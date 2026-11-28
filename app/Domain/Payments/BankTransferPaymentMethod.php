@@ -1,0 +1,1 @@
+<?php namespace App\Domain\Payments; use App\DTO\PaymentRequest; use DomainException; class BankTransferPaymentMethod extends PaymentMethod { protected function verify(PaymentRequest $data):void{if(!$data->reference||trim($data->reference)==='')throw new DomainException('Confirmed bank transfer reference is required.');} }

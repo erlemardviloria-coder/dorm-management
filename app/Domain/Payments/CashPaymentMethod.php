@@ -1,0 +1,1 @@
+<?php namespace App\Domain\Payments; use App\DTO\PaymentRequest; use DomainException; class CashPaymentMethod extends PaymentMethod { protected function verify(PaymentRequest $data):void{if(!$data->staffVerified)throw new DomainException('Cash payment requires staff verification.');} }

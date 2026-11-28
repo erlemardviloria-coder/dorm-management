@@ -1,0 +1,1 @@
+<?php namespace App\DTO; use App\Enums\InvoiceStatus; final readonly class UnpaidTenantRow { public function __construct(public int $invoiceId,public string $tenantName,public string $roomBed,public string $dueDate,public int $balanceCents,public InvoiceStatus $status){} }

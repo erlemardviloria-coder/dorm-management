@@ -1,0 +1,1 @@
+<?php namespace App\Policies; use App\Models\{Invoice,User}; class InvoicePolicy { public function view(User $user,Invoice $invoice):bool{return $user->isStaff()||$invoice->stay->tenant->user_id===$user->id;} }

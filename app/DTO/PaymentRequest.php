@@ -1,0 +1,1 @@
+<?php namespace App\DTO; final readonly class PaymentRequest { public function __construct(public int $amountCents,public string $method,public ?string $reference=null,public bool $staffVerified=false){} }

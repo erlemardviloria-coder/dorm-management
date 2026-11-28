@@ -1,0 +1,4 @@
+<?php
+namespace App\Models;
+use App\Enums\InvoiceStatus; use DomainException; use Illuminate\Database\Eloquent\Model;
+class Invoice extends Model { protected $fillable=['stay_id','billing_month','due_date','total_cents']; protected $guarded=['paid_cents']; protected $casts=['due_date'=>'date']; public function stay(){return $this->belongsTo(Stay::class);} public function payments(){return $this->hasMany(Payment::class);} public function balanceCents():int{return $this->total_cents-$this->paid_cents;} public function applyPayment(int $cents):void{if($cents<=0||$cents>$this->balanceCents())throw new DomainException('Payment must be positive and no greater than the invoice balance.');$this->paid_cents+=$cents;$this->save();} public function status():InvoiceStatus{return $this->paid_cents===0?InvoiceStatus::Unpaid:($this->balanceCents()===0?InvoiceStatus::Paid:InvoiceStatus::Partial);} }

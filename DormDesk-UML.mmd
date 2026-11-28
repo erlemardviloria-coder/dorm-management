@@ -1,0 +1,100 @@
+classDiagram
+    direction LR
+
+    class User {
+        email
+        role
+        active
+        is_clerk
+        +isStaff() bool
+    }
+    class Building {
+        name
+        +rooms()
+    }
+    class Room {
+        room_number
+        monthly_rate_cents
+        +beds()
+        +changeRate(cents)
+    }
+    class Bed {
+        label
+        enabled
+        +isAvailable(at) bool
+    }
+    class Tenant {
+        full_name
+        email
+        phone
+        +checkIn(bed, at) Stay
+    }
+    class Stay {
+        checked_in_at
+        checked_out_at
+        plan
+        monthly_rate_cents
+        +isActive() bool
+        +checkOut(at)
+    }
+    class Invoice {
+        billing_month
+        due_date
+        total_cents
+        paid_cents
+        +balanceCents() int
+        +applyPayment(cents)
+    }
+    class Payment {
+        amount_cents
+        paid_at
+        method
+        reference
+    }
+    class AuditEntry {
+        action
+        subject_type
+        subject_id
+        occurred_at
+    }
+    class DeskController {
+        +admit(request)
+        +bill(stay)
+        +close(stay)
+        +collect(invoice)
+    }
+    class BillingService {
+        +issueMonthlyInvoice(stay, month) Invoice
+        +recordPayment(invoice, method, request) Payment
+    }
+    class PaymentMethod {
+        <<abstract>>
+        +capture(request)
+        #verify(request)
+    }
+    class CashPaymentMethod
+    class BankTransferPaymentMethod
+
+    Building "0..1" -- "0..*" Room : houses
+    Room "1" -- "0..*" Bed : contains
+    Bed "1" -- "0..*" Stay : assignment history
+    Tenant "1" -- "0..*" Stay : rental history
+    Stay "1" -- "0..*" Invoice : monthly charges
+    Invoice "1" -- "0..*" Payment : payments
+    User "0..1" -- "0..*" AuditEntry : recorded by
+    User "0..1" -- "0..1" Tenant : optional account link
+
+    DeskController ..> BillingService : issues and collects
+    DeskController ..> Tenant : moves in
+    DeskController ..> Stay : moves out
+    DeskController ..> CashPaymentMethod : Mark paid
+    BillingService ..> Invoice
+    BillingService ..> Payment
+    BillingService ..> AuditEntry
+    BillingService ..> PaymentMethod : validates payment
+    PaymentMethod <|-- CashPaymentMethod
+    PaymentMethod <|-- BankTransferPaymentMethod
+
+    note for User "Active staff with is_clerk false can sign in as managers."
+    note for Stay "One active stay per tenant and per bed. Move-out requires issued bills to be settled."
+    note for Invoice "One invoice per stay per billing month."

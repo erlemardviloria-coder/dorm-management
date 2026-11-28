@@ -1,0 +1,1 @@
+<?php namespace App\Http\Controllers; use App\Services\ReportService; use Illuminate\Http\Request; class ReportController extends Controller { public function unpaid(Request $request,ReportService $reports){$month=$request->string('month',now()->format('Y-m'));return view('reports.unpaid-tenants',['month'=>$month,'rows'=>$reports->unpaidTenants($month)]);} }

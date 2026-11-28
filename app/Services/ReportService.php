@@ -1,0 +1,4 @@
+<?php
+namespace App\Services;
+use App\DTO\{DateRange,UnpaidTenantRow}; use App\Models\{Invoice,Payment}; 
+class ReportService { public function occupancy(DateRange $range):array{return ['active_stays'=>\App\Models\Stay::where('checked_in_at','<=',$range->to)->where(fn($q)=>$q->whereNull('checked_out_at')->orWhere('checked_out_at','>=',$range->from))->count()];} public function collections(DateRange $range):array{return ['total_cents'=>Payment::whereBetween('paid_at',[$range->from,$range->to])->sum('amount_cents')];} public function unpaidTenants(string $month):array{return Invoice::with('stay.tenant','stay.bed.room')->where('billing_month',$month)->get()->filter(fn($i)=>$i->balanceCents()>0)->map(fn($i)=>new UnpaidTenantRow($i->id,$i->stay->tenant->full_name,$i->stay->bed->room->room_number.' / '.$i->stay->bed->label,$i->due_date->toDateString(),$i->balanceCents(),$i->status()))->values()->all();} }
